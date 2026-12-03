@@ -151,6 +151,67 @@ SF_FIELDS = [
     ("OwnerId", "Contact Owner", "Lookup(User)", "", "Yes", "", "Sales rep who owns the contact"),
 ]
 
+# Full definitions: the Description column in the Salesforce sheet and the dashboard hover cards
+SF_DEF = {
+    "Id": "Unique 18-character Salesforce record ID. Set by the platform on insert, so it cannot be loaded.",
+    "Salutation": "Form of address shown before the name, for example Dr.",
+    "FirstName": "Given name of the contact.",
+    "LastName": "Family name of the contact. Required: a record without it is rejected.",
+    "Title": "Job title or professional degree of the contact. Free text, for example MD or Head of Cardiology.",
+    "Medical_Specialty__c": "Primary medical specialty as a short code from a restricted picklist. A value outside the list is rejected.",
+    "NPI_Number__c": "US National Provider Identifier, 10 digits. Unique: a second record with the same value is rejected.",
+    "Email": "Email address of the contact. Must be a valid address, or the record is rejected.",
+    "Phone": "Main business phone of the contact.",
+    "MobilePhone": "Personal mobile number of the contact.",
+    "MailingStreet": "Street lines of the mailing address. Part of the compound Mailing Address field.",
+    "MailingCity": "City of the mailing address.",
+    "MailingStateCode": "State of the mailing address as a 2-letter code from the state picklist. State and country picklists are on.",
+    "MailingPostalCode": "Zip or postal code of the mailing address, stored as text so leading zeros stay.",
+    "MailingCountryCode": "Country of the mailing address as an ISO code. Defaults to US.",
+    "Sales_Territory__c": "Lookup to the Territory__c record that owns the contact. Loaded by matching Territory__c.Name, for example US-NE-101.",
+    "DoNotCall": "Checkbox. TRUE means the contact must not be called.",
+    "HasOptedOutOfEmail": "Checkbox. TRUE means the contact must not receive email. It is an opt-out flag, the opposite of an opt-in.",
+    "Last_Interaction_Date__c": "Date of the last logged interaction with the contact, as an ISO date YYYY-MM-DD.",
+    "Birthdate": "Date of birth. Not used for healthcare professionals.",
+    "LeadSource": "How the contact was acquired.",
+    "Department": "Department of the contact within the hospital or practice.",
+    "AccountId": "Lookup to the Account (hospital or practice) the contact works for.",
+    "OwnerId": "User who owns the contact, normally the sales rep. Required; defaults to the user who runs the load.",
+}
+SF_FIELDS = [f[:6] + (SF_DEF[f[0]],) for f in SF_FIELDS]
+
+VEEVA_DEF = {
+    "Account_ID_vod": "Unique 18-character record ID of the HCP account in VEEVA CRM. Set by the system and never changes.",
+    "First_Name_vod__c": "Given name of the healthcare professional, as registered by the rep or the master data feed.",
+    "Last_Name_vod__c": "Family name of the healthcare professional. Required on every VEEVA person account.",
+    "Credentials_vod__c": "Professional degree of the HCP: MD (Doctor of Medicine), DO (Doctor of Osteopathy), NP (Nurse Practitioner), PA (Physician Assistant) or PharmD.",
+    "Specialty_1_vod__c": "Primary medical specialty of the HCP, stored as the full specialty name from the VEEVA picklist.",
+    "NPI_vod__c": "US National Provider Identifier: a 10-digit number issued by CMS that uniquely identifies a healthcare provider.",
+    "Primary_Email_vod__c": "Main email address used for approved email to the HCP.",
+    "Office_Phone_vod__c": "Main phone number of the HCP's practice or office. Free format.",
+    "Primary_Address_Line_1_vod__c": "Street and number of the HCP's primary address.",
+    "Primary_City_vod__c": "City of the HCP's primary address.",
+    "Primary_State_vod__c": "2-letter US state code of the primary address.",
+    "Primary_Zip_vod__c": "5-digit US zip code of the primary address. Text in VEEVA, but Excel may turn it into a number and drop the leading zero.",
+    "Territory_vod__c": "Code of the sales territory that owns the HCP, as region-number, for example NE-101. Drives rep alignment.",
+    "Do_Not_Call_vod__c": "Picklist. Yes_vod means reps must not contact the HCP by phone.",
+    "Email_Opt_In_vod__c": "Email consent status. Only Opted_In_vod allows email; Unknown_vod means no recorded consent.",
+    "Last_Call_Date_vod__c": "Date of the most recent submitted call (rep interaction) with the HCP. Exported as text MM/DD/YYYY.",
+    "Call_Frequency_vod__c": "Planned number of calls per quarter from the call plan. 0 means the HCP is not targeted.",
+    "Sample_Eligible_vod__c": "TRUE if the HCP may receive product samples, based on licence checks.",
+    "KOL_Tier_vod__c": "Key opinion leader tier. Tier 1 is the most influential; blank means the HCP is not a KOL.",
+    "Preferred_Channel_vod__c": "Channel the HCP prefers for contact.",
+}
+VEEVA_VALUES = {
+    "Credentials_vod__c": "MD; DO; NP; PA; PharmD",
+    "Specialty_1_vod__c": "Cardiology; Oncology; Internal Medicine; Endocrinology; Neurology; Family Medicine; Pulmonology; Rheumatology",
+    "Do_Not_Call_vod__c": "Yes_vod; No_vod",
+    "Email_Opt_In_vod__c": "Opted_In_vod; Opted_Out_vod; Unknown_vod",
+    "Sample_Eligible_vod__c": "TRUE; FALSE",
+    "KOL_Tier_vod__c": "Tier 1; Tier 2; Tier 3; blank",
+    "Preferred_Channel_vod__c": "Face to Face; Remote; Email; Phone",
+}
+
 # ---------------------------------------------------------------- proposed mapping (reference answer)
 # status: match = same meaning and compatible type, migrate as is
 #         link  = target exists but the name, type or values differ: owner confirms the link and rule
@@ -243,6 +304,7 @@ def profile(col):
         issues.append(f"{blanks} blank")
     top = Counter(str(v) for v in filled).most_common(4)
     return {"fill": len(filled), "distinct": len(set(map(str, filled))),
+            "maxlen": max((len(str(v)) for v in filled), default=0),
             "samples": [f"{v} ({c})" if c > 1 else v for v, c in top],
             "issues": [x for x in issues if not x.startswith("0 ")]}
 
@@ -306,8 +368,10 @@ with open(ROOT / "facilitator" / "mapping_reference.csv", "w", newline="", encod
 
 case = {
     "attrs": [{"v": m[0], "label": m[1], "vtype": m[2], "status": m[3], "target": m[4], "conf": m[5],
-               "why": m[6], "rule": m[7], "spec": m[8], **profile(m[0])} for m in MAP],
-    "sf": [{"api": f[0], "label": f[1], "type": f[2]} for f in SF_FIELDS],
+               "why": m[6], "rule": m[7], "spec": m[8], "def": VEEVA_DEF[m[0]],
+               "values": VEEVA_VALUES.get(m[0], ""), **profile(m[0])} for m in MAP],
+    "sf": [{"api": f[0], "label": f[1], "type": f[2], "len": f[3], "req": f[4], "values": f[5], "def": f[6]}
+           for f in SF_FIELDS],
     "rows": len(rows),
 }
 tpl = (ROOT / "dashboard" / "template.html").read_text(encoding="utf-8")
