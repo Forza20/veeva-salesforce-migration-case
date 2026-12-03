@@ -1,0 +1,21 @@
+veeva_field,veeva_type,status,salesforce_field,confidence,rationale,rule
+Account_ID_vod,Text 18,create,Legacy_Veeva_ID__c,,No field in Salesforce keeps the source ID.,"Create Text(18), External ID, Unique. Needed to trace, re-run and reconcile the load."
+First_Name_vod__c,Text 40,match,FirstName,98,Same meaning and length.,Copy as is.
+Last_Name_vod__c,Text 80,match,LastName,98,Same meaning and length. Required in Salesforce: 0 blanks found.,Copy as is.
+Credentials_vod__c,Picklist,link,Title,72,Different name. Salesforce keeps the degree in the free-text Title field.,"Copy the value (MD, DO, NP, PA, PharmD). Optional: set Salutation = Dr. for MD and DO."
+Specialty_1_vod__c,Picklist,link,Medical_Specialty__c,85,"Same meaning, but Salesforce stores codes, not names.",Map names to codes (Cardiology = CARD ...). Rheumatology has no code: add RHEUM to the picklist or load blank.
+NPI_vod__c,Text 10,match,NPI_Number__c,95,Same identifier and length.,Copy as is. Resolve the duplicate NPI first: the target field is unique.
+Primary_Email_vod__c,Email,match,Email,96,Same meaning and type.,Copy as is. Invalid addresses fail the Email type: blank them and log them.
+Office_Phone_vod__c,Phone,match,Phone,90,Office phone is the business phone.,Copy as is. Optional: normalise to (999) 555-0100.
+Primary_Address_Line_1_vod__c,Text 100,link,MailingStreet,80,Different name. Salesforce Mailing Street is part of a compound address field.,Copy into MailingStreet. Set MailingCountryCode = US.
+Primary_City_vod__c,Text 40,match,MailingCity,94,Same meaning and length.,Copy as is.
+Primary_State_vod__c,Text 2,match,MailingStateCode,93,"Same 2-letter codes, all valid in the state picklist.",Copy as is.
+Primary_Zip_vod__c,Text 5,match,MailingPostalCode,92,Same meaning. Some values lost the leading zero in Excel.,Pad to 5 digits with leading zeros.
+Territory_vod__c,Text 20,link,Sales_Territory__c,78,Salesforce uses a lookup to Territory__c records named with a US- prefix.,Look up Territory__c by 'US-' + value. W-402 has no record yet: create it before the load.
+Do_Not_Call_vod__c,Picklist,link,DoNotCall,88,"Same meaning, picklist in VEEVA, checkbox in Salesforce.","Yes_vod = TRUE, No_vod = FALSE."
+Email_Opt_In_vod__c,Picklist,link,HasOptedOutOfEmail,70,"Opposite logic: VEEVA stores opt-in, Salesforce stores opt-out.","Opted_In_vod = FALSE, Opted_Out_vod = TRUE, Unknown_vod = TRUE (no consent, no email)."
+Last_Call_Date_vod__c,Date (text MM/DD/YYYY),link,Last_Interaction_Date__c,82,"Same meaning, different name and date format.",Convert MM/DD/YYYY to YYYY-MM-DD. Blank stays blank.
+Call_Frequency_vod__c,Number,create,Planned_Call_Frequency__c,,No field for planned calls per quarter.,"Create Number(2,0)."
+Sample_Eligible_vod__c,Checkbox,create,Sample_Eligible__c,,No field for sample eligibility.,"Create Checkbox, default FALSE."
+KOL_Tier_vod__c,Picklist,create,KOL_Tier__c,,No field for key opinion leader tier.,Create Picklist: Tier 1; Tier 2; Tier 3. Blank = not a KOL.
+Preferred_Channel_vod__c,Picklist,create,Preferred_Channel__c,,No field for the preferred contact channel.,Create Picklist: Face to Face; Remote; Email; Phone.

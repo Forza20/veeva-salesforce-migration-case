@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" data-k="m1">
+<meta name="viewport" content="width=device-width, initial-scale=1" data-k="m2">
+<title data-k="t">Migration Control Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-k="f1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" data-k="f2">
+<style data-k="css">
+/* VOICE work: an operations page for the data migration owner, dense and exact
+   IDEA a cutover board: every VEEVA field wired to its Salesforce home, open wires in red
+   PICTURE the mapping bridge, VEEVA fields left, Salesforce fields right, new fields below
+   COLOUR white, ink #121212, red #e3120b for open decisions, slate #2e6f8e for matches, pale #e3ecf0 panels
+   TYPE Source Serif 4 600 display + Inter
+   LAYOUT title and figures across the top; bridge 7/12 beside a sticky decision panel; phone: title, bridge, panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5a6670,#9fb0ba);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb3d3);--panel:light-dark(#e3ecf0,#18262e);--line:light-dark(#c9d5db,#2c3d47);--card:light-dark(#ffffff,#0c1418)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 12px;margin-bottom:14px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);max-width:22ch}
+h2{font-size:26px;margin-bottom:12px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:20px}
+.lede{color:var(--mute);margin:12px 0 0;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-left:1px solid var(--line)}
+.fg{padding:0 14px;border-right:1px solid var(--line)}
+.fg b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(30px,3.6vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.fg span{font-size:13px;color:var(--mute)}
+.fg.r b{color:var(--red)}.fg.s b{color:var(--slate)}
+.prog{grid-column:1/-1;margin:14px 14px 0;height:8px;background:var(--panel)}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.save{font-size:13px;color:var(--mute);margin-top:10px}
+.save b{color:var(--ink);font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;margin-top:24px;align-items:start}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.bridge{position:relative}
+.bridge svg{display:block;width:100%}
+.bridge svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+.bridge .hd{font-weight:600;fill:var(--mute)}
+.bridge .nd{cursor:pointer}
+.bridge .nd:hover rect{stroke:var(--ink)}
+.bridge .nd:focus{outline:none}
+.bridge .nd:focus rect{stroke:var(--ink);stroke-width:2}
+.panel{background:var(--panel);padding:20px;position:sticky;top:12px}
+.panel h3{font-size:18px;margin:4px 0 2px;overflow-wrap:anywhere}
+.arrow{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid;white-space:nowrap}
+.b-match{color:var(--slate)}.b-link,.b-create{color:var(--red)}.b-done{color:var(--ink)}.b-excl{color:var(--mute)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:14px 0}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.iss{color:var(--red);margin:0;padding-left:18px;font-size:14px}
+.prop{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:12px 0;font-size:14px}
+.prop p{margin:4px 0}
+fieldset{border:0;padding:0;margin:0 0 10px}
+legend{font-weight:600;font-size:14px;margin-bottom:4px}
+.opt{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--ink)}
+.sub{padding:4px 0 8px 28px;display:grid;gap:8px}
+.sub.off{display:none}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+input[type=text],select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button:hover{filter:brightness(.92)}
+button:active{transform:translateY(1px)}
+.msg{font-size:14px;min-height:22px;margin-top:8px}
+.msg.err{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{min-height:36px;font-size:14px;padding:0 12px;border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:var(--panel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.api{font-weight:600;overflow-wrap:anywhere}.lab{color:var(--mute);font-size:13px}
+.open{color:var(--red);font-weight:600}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
+.ex section{background:var(--panel);padding:18px}
+.ex p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+pre{background:var(--card);border:1px solid var(--line);padding:10px;font-size:13px;max-height:200px;overflow:auto;margin:0;white-space:pre}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+details{margin-top:16px;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+ol{padding-left:20px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+<script type="application/json" id="case" data-k="case">{"attrs": [{"v": "Account_ID_vod", "label": "VEEVA Account ID", "vtype": "Text 18", "status": "create", "target": "Legacy_Veeva_ID__c", "conf": 0, "why": "No field in Salesforce keeps the source ID.", "rule": "Create Text(18), External ID, Unique. Needed to trace, re-run and reconcile the load.", "spec": {"label": "Legacy VEEVA ID", "type": "Text", "length": 18, "extra": "External ID, Unique"}, "fill": 100, "distinct": 100, "samples": ["001V0000TVFk8ZJ5Fr", "001V000097neLVU1nS", "001V0000q8CEn3BhcH", "001V0000JLuXxPV3vN"], "issues": []}, {"v": "First_Name_vod__c", "label": "First Name", "vtype": "Text 40", "status": "match", "target": "FirstName", "conf": 98, "why": "Same meaning and length.", "rule": "Copy as is.", "spec": null, "fill": 100, "distinct": 30, "samples": ["Carlos (8)", "Patrick (7)", "Brian (6)", "Thomas (5)"], "issues": []}, {"v": "Last_Name_vod__c", "label": "Last Name", "vtype": "Text 80", "status": "match", "target": "LastName", "conf": 98, "why": "Same meaning and length. Required in Salesforce: 0 blanks found.", "rule": "Copy as is.", "spec": null, "fill": 100, "distinct": 29, "samples": ["Choi (7)", "Kowalski (7)", "Patel (7)", "Johnson (6)"], "issues": []}, {"v": "Credentials_vod__c", "label": "Credentials", "vtype": "Picklist", "status": "link", "target": "Title", "conf": 72, "why": "Different name. Salesforce keeps the degree in the free-text Title field.", "rule": "Copy the value (MD, DO, NP, PA, PharmD). Optional: set Salutation = Dr. for MD and DO.", "spec": null, "fill": 100, "distinct": 5, "samples": ["MD (59)", "DO (16)", "NP (10)", "PA (8)"], "issues": []}, {"v": "Specialty_1_vod__c", "label": "Specialty", "vtype": "Picklist", "status": "link", "target": "Medical_Specialty__c", "conf": 85, "why": "Same meaning, but Salesforce stores codes, not names.", "rule": "Map names to codes (Cardiology = CARD ...). Rheumatology has no code: add RHEUM to the picklist or load blank.", "spec": null, "fill": 100, "distinct": 8, "samples": ["Neurology (16)", "Oncology (16)", "Endocrinology (14)", "Family Medicine (14)"], "issues": ["5 rows say Rheumatology, which has no Salesforce code"]}, {"v": "NPI_vod__c", "label": "NPI", "vtype": "Text 10", "status": "match", "target": "NPI_Number__c", "conf": 95, "why": "Same identifier and length.", "rule": "Copy as is. Resolve the duplicate NPI first: the target field is unique.", "spec": null, "fill": 100, "distinct": 99, "samples": ["1251947857 (2)", "1961640763", "1040522340", "1826762503"], "issues": ["1 duplicate NPI (1251947857) breaks the unique target field"]}, {"v": "Primary_Email_vod__c", "label": "Email", "vtype": "Email", "status": "match", "target": "Email", "conf": 96, "why": "Same meaning and type.", "rule": "Copy as is. Invalid addresses fail the Email type: blank them and log them.", "spec": null, "fill": 92, "distinct": 91, "samples": ["brian.miller@hartford-clinic.example (2)", "patrick.johnson@providence-clinic.example", "wei.choi@seattle-clinic.example", "priya.murphy@chicago-clinic.example"], "issues": ["4 invalid addresses (dr.chen hospital.example, s.walsh@, unknown, n/a)", "8 blank"]}, {"v": "Office_Phone_vod__c", "label": "Office Phone", "vtype": "Phone", "status": "match", "target": "Phone", "conf": 90, "why": "Office phone is the business phone.", "rule": "Copy as is. Optional: normalise to (999) 555-0100.", "spec": null, "fill": 100, "distinct": 100, "samples": ["906-555-3464", "468-555-7835", "(425) 555-7459", "+1 795 555 2701"], "issues": []}, {"v": "Primary_Address_Line_1_vod__c", "label": "Address Line 1", "vtype": "Text 100", "status": "link", "target": "MailingStreet", "conf": 80, "why": "Different name. Salesforce Mailing Street is part of a compound address field.", "rule": "Copy into MailingStreet. Set MailingCountryCode = US.", "spec": null, "fill": 99, "distinct": 99, "samples": ["6940 Hospital Way", "1148 Medical Center Dr", "8091 Washington St", "3069 Maple Ave"], "issues": ["1 blank"]}, {"v": "Primary_City_vod__c", "label": "City", "vtype": "Text 40", "status": "match", "target": "MailingCity", "conf": 94, "why": "Same meaning and length.", "rule": "Copy as is.", "spec": null, "fill": 100, "distinct": 16, "samples": ["Boston (13)", "Seattle (8)", "Phoenix (7)", "Columbus (7)"], "issues": []}, {"v": "Primary_State_vod__c", "label": "State", "vtype": "Text 2", "status": "match", "target": "MailingStateCode", "conf": 93, "why": "Same 2-letter codes, all valid in the state picklist.", "rule": "Copy as is.", "spec": null, "fill": 100, "distinct": 16, "samples": ["MA (13)", "WA (8)", "AZ (7)", "OH (7)"], "issues": []}, {"v": "Primary_Zip_vod__c", "label": "Zip", "vtype": "Text 5", "status": "match", "target": "MailingPostalCode", "conf": 92, "why": "Same meaning. Some values lost the leading zero in Excel.", "rule": "Pad to 5 digits with leading zeros.", "spec": null, "fill": 100, "distinct": 17, "samples": ["98104 (8)", "85006 (7)", "43210 (7)", "92103 (7)"], "issues": ["6 zips lost a leading zero (2115 instead of 02115)"]}, {"v": "Territory_vod__c", "label": "Territory", "vtype": "Text 20", "status": "link", "target": "Sales_Territory__c", "conf": 78, "why": "Salesforce uses a lookup to Territory__c records named with a US- prefix.", "rule": "Look up Territory__c by 'US-' + value. W-402 has no record yet: create it before the load.", "spec": null, "fill": 100, "distinct": 7, "samples": ["NE-101 (25)", "W-402 (15)", "MW-301 (14)", "W-401 (13)"], "issues": ["15 rows in W-402, which has no Territory__c record yet"]}, {"v": "Do_Not_Call_vod__c", "label": "Do Not Call", "vtype": "Picklist", "status": "link", "target": "DoNotCall", "conf": 88, "why": "Same meaning, picklist in VEEVA, checkbox in Salesforce.", "rule": "Yes_vod = TRUE, No_vod = FALSE.", "spec": null, "fill": 100, "distinct": 2, "samples": ["No_vod (92)", "Yes_vod (8)"], "issues": []}, {"v": "Email_Opt_In_vod__c", "label": "Email Opt-In", "vtype": "Picklist", "status": "link", "target": "HasOptedOutOfEmail", "conf": 70, "why": "Opposite logic: VEEVA stores opt-in, Salesforce stores opt-out.", "rule": "Opted_In_vod = FALSE, Opted_Out_vod = TRUE, Unknown_vod = TRUE (no consent, no email).", "spec": null, "fill": 100, "distinct": 3, "samples": ["Opted_In_vod (65)", "Opted_Out_vod (20)", "Unknown_vod (15)"], "issues": ["15 rows have Unknown consent"]}, {"v": "Last_Call_Date_vod__c", "label": "Last Call Date", "vtype": "Date (text MM/DD/YYYY)", "status": "link", "target": "Last_Interaction_Date__c", "conf": 82, "why": "Same meaning, different name and date format.", "rule": "Convert MM/DD/YYYY to YYYY-MM-DD. Blank stays blank.", "spec": null, "fill": 88, "distinct": 79, "samples": ["10/15/2026 (3)", "06/06/2026 (2)", "06/26/2026 (2)", "03/20/2026 (2)"], "issues": ["12 blank"]}, {"v": "Call_Frequency_vod__c", "label": "Call Frequency", "vtype": "Number", "status": "create", "target": "Planned_Call_Frequency__c", "conf": 0, "why": "No field for planned calls per quarter.", "rule": "Create Number(2,0).", "spec": {"label": "Planned Call Frequency", "type": "Number", "length": "2,0", "extra": "Calls per quarter"}, "fill": 100, "distinct": 6, "samples": ["6 (25)", "4 (25)", "0 (17)", "12 (16)"], "issues": []}, {"v": "Sample_Eligible_vod__c", "label": "Sample Eligible", "vtype": "Checkbox", "status": "create", "target": "Sample_Eligible__c", "conf": 0, "why": "No field for sample eligibility.", "rule": "Create Checkbox, default FALSE.", "spec": {"label": "Sample Eligible", "type": "Checkbox", "length": "", "extra": "Default FALSE"}, "fill": 100, "distinct": 2, "samples": ["True (66)", "False (34)"], "issues": []}, {"v": "KOL_Tier_vod__c", "label": "KOL Tier", "vtype": "Picklist", "status": "create", "target": "KOL_Tier__c", "conf": 0, "why": "No field for key opinion leader tier.", "rule": "Create Picklist: Tier 1; Tier 2; Tier 3. Blank = not a KOL.", "spec": {"label": "KOL Tier", "type": "Picklist", "length": "", "extra": "Tier 1; Tier 2; Tier 3"}, "fill": 33, "distinct": 3, "samples": ["Tier 3 (14)", "Tier 2 (11)", "Tier 1 (8)"], "issues": []}, {"v": "Preferred_Channel_vod__c", "label": "Preferred Channel", "vtype": "Picklist", "status": "create", "target": "Preferred_Channel__c", "conf": 0, "why": "No field for the preferred contact channel.", "rule": "Create Picklist: Face to Face; Remote; Email; Phone.", "spec": {"label": "Preferred Channel", "type": "Picklist", "length": "", "extra": "Face to Face; Remote; Email; Phone"}, "fill": 100, "distinct": 4, "samples": ["Email (29)", "Phone (27)", "Face to Face (26)", "Remote (18)"], "issues": []}], "sf": [{"api": "Id", "label": "Contact ID", "type": "ID"}, {"api": "Salutation", "label": "Salutation", "type": "Picklist"}, {"api": "FirstName", "label": "First Name", "type": "Text"}, {"api": "LastName", "label": "Last Name", "type": "Text"}, {"api": "Title", "label": "Title", "type": "Text"}, {"api": "Medical_Specialty__c", "label": "Medical Specialty", "type": "Picklist (restricted)"}, {"api": "NPI_Number__c", "label": "NPI Number", "type": "Text (unique)"}, {"api": "Email", "label": "Email", "type": "Email"}, {"api": "Phone", "label": "Business Phone", "type": "Phone"}, {"api": "MobilePhone", "label": "Mobile", "type": "Phone"}, {"api": "MailingStreet", "label": "Mailing Street", "type": "Text Area"}, {"api": "MailingCity", "label": "Mailing City", "type": "Text"}, {"api": "MailingStateCode", "label": "Mailing State Code", "type": "Picklist"}, {"api": "MailingPostalCode", "label": "Mailing Zip/Postal Code", "type": "Text"}, {"api": "MailingCountryCode", "label": "Mailing Country Code", "type": "Picklist"}, {"api": "Sales_Territory__c", "label": "Sales Territory", "type": "Lookup(Territory__c)"}, {"api": "DoNotCall", "label": "Do Not Call", "type": "Checkbox"}, {"api": "HasOptedOutOfEmail", "label": "Email Opt Out", "type": "Checkbox"}, {"api": "Last_Interaction_Date__c", "label": "Last Interaction Date", "type": "Date"}, {"api": "Birthdate", "label": "Birthdate", "type": "Date"}, {"api": "LeadSource", "label": "Lead Source", "type": "Picklist"}, {"api": "Department", "label": "Department", "type": "Text"}, {"api": "AccountId", "label": "Account Name", "type": "Lookup(Account)"}, {"api": "OwnerId", "label": "Contact Owner", "type": "Lookup(User)"}], "rows": 100}</script>
+<script type="application/json" id="state" data-k="state">{"decisions":{},"savedAt":0}</script>
+</head>
+<body>
+<div class="band" data-k="b1"><div class="wrap">
+  <div class="top">
+    <div>
+      <span class="tab">VEEVA to Salesforce migration</span>
+      <h1 id="headline">12 of 20 VEEVA attributes need your decision before the load</h1>
+      <p class="lede">Claude Code compared the VEEVA CRM export (Account, 100 HCP rows) with the Salesforce Contact setup. Matches migrate as they are. Each red wire needs your call: link it to an existing Salesforce field, or create a new one.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="save" id="save">Loading how decisions are saved…</div>
+  <div class="main">
+    <div>
+      <div class="legend"><span><i style="border-color:var(--slate)"></i>Match</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>Needs decision</span><span><i style="border-color:var(--ink)"></i>Decided</span><span>Click a field to decide</span></div>
+      <div class="bridge" id="bridge" aria-label="Mapping from VEEVA fields to Salesforce fields"><svg id="svg" role="img"></svg></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div></div>
+<div class="band" style="padding-top:0" data-k="b2"><div class="wrap">
+  <h2>All 20 attributes</h2>
+  <div class="chips" id="chips"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>VEEVA field</th><th>Fill</th><th>Proposal</th><th>Decision</th><th>Data issues</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div></div>
+<div class="band" style="padding-top:0" data-k="b3"><div class="wrap">
+  <h2>Hand over to the build</h2>
+  <div class="ex">
+    <section><h3>Decision log</h3><p>Every attribute with its decision and rule. Claude Code reads this file to build the load.</p><pre id="logp"></pre><div class="btns"><button data-dl="log" class="dl" hidden>Download CSV</button><button data-cp="log">Copy</button></div><div class="msg" id="m-log"></div></section>
+    <section><h3>Field creation spec</h3><p>New Salesforce fields you approved, ready for the Salesforce admin.</p><pre id="specp"></pre><div class="btns"><button data-dl="spec" class="dl" hidden>Download CSV</button><button data-cp="spec">Copy</button></div><div class="msg" id="m-spec"></div></section>
+    <section><h3>Next prompt for Claude Code</h3><p>Save the two files in the case folder, then paste this prompt.</p><pre id="nextp" style="white-space:pre-wrap">Read decision_log.csv and field_spec.csv in this folder. Build the final field mapping. Write scripts/transform.py that turns data/veeva_crm_accounts.xlsx into salesforce_contact_load.csv, applying each rule. List every row that would fail the load, and why.</pre><div class="btns"><button data-cp="next">Copy</button></div><div class="msg" id="m-next"></div></section>
+  </div>
+  <details><summary>How this case works</summary><ol>
+    <li>Claude Code profiles <b>veeva_crm_accounts.xlsx</b>: fill rate, values and data issues per column.</li>
+    <li>It compares each column with <b>salesforce_crm_schema.xlsx</b> by meaning, type and values, not by name alone, and proposes match, link or create.</li>
+    <li>The migration owner decides every open wire here. Claude Code proposes; the owner decides.</li>
+    <li>Claude Code reads the decision log and builds the transform and load file.</li>
+  </ol></details>
+  <p class="note">Fictional sample data for a workshop. VEEVA-style field names; no real people or organisations.</p>
+</div></div>
+<script data-k="js">
+{
+const SNAP=[...document.querySelectorAll('head>[data-k],body>[data-k]')].map(e=>({head:e.parentNode===document.head,k:e.dataset.k,html:e.outerHTML}));
+const CASE=JSON.parse(document.getElementById('case').textContent);
+let state=JSON.parse(document.getElementById('state').textContent);
+const LS='vsct-state',A=CASE.attrs,ACT=A.filter(a=>a.status!=='match');
+// browser copy only for viewers who cannot save to the page
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.local&&l.savedAt>state.savedAt){delete l.local;state=l}}catch(e){}
+let sel=A.find(a=>a.status!=='match'&&!state.decisions[a.v])?.v||A[0].v,filter='all',art=null,dls=null,mode='wait';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sfLabel=api=>CASE.sf.find(f=>f.api===api)?.label;
+const dec=a=>state.decisions[a.v];
+// where the attribute lands now: proposal, or the owner's decision
+const eff=a=>{const d=dec(a);if(!d)return{act:a.status==='create'?'create':'link',target:a.target,done:a.status==='match'};if(d.action==='exclude')return{act:'exclude',target:'',done:true};return{act:d.action,target:d.target,done:true}};
+const kind=a=>{const d=dec(a);if(d)return d.action==='exclude'?'excl':'done';return a.status==='match'?'match':'open'};
+
+function figs(){
+  const n=ACT.filter(a=>dec(a)).length,c=s=>A.filter(a=>a.status===s).length;
+  $('figs').innerHTML=`<div class="fg s"><b>${c('match')}</b><span>Match</span></div><div class="fg r"><b>${c('link')}</b><span>To link</span></div><div class="fg r"><b>${c('create')}</b><span>To create</span></div><div class="fg"><b>${n}/${ACT.length}</b><span>Decided</span></div><div class="prog" title="${n} of ${ACT.length} decided"><i style="width:${n/ACT.length*100}%"></i></div>`;
+  $('headline').textContent=n===ACT.length?`All ${ACT.length} decisions made: ready to build the load file`:`${ACT.length-n} of ${A.length} VEEVA attributes need your decision before the load`;
+}
+
+let lastW=0;
+function draw(force){
+  const s=$('svg'),W=$('bridge').clientWidth;if(!W||(!force&&W===lastW))return;lastW=W;
+  const narrow=W<600,rh=27,top=36,colW=narrow?(W-44)/2:Math.min(270,(W-130)/2),rx=W-colW,max=Math.floor((colW-26)/7.1);
+  const cut=t=>t.length>max?t.slice(0,max-1)+'…':t;
+  const ord=api=>{const i=CASE.sf.findIndex(f=>f.api===api);return i<0?999:i};
+  const ex=[],nw=[];
+  A.forEach(a=>{const e=eff(a);if(e.act==='exclude'||!e.target)return;const L=e.act==='create'?nw:ex;if(!L.includes(e.target))L.push(e.target)});
+  ex.sort((x,y)=>ord(x)-ord(y));
+  const ry={};ex.forEach((t,i)=>ry[t]=top+i*rh);const gy=top+ex.length*rh+30;nw.forEach((t,i)=>ry[t]=gy+i*rh);
+  const H=Math.max(top+A.length*rh,gy+nw.length*rh)+6;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const col=k=>k==='match'?'var(--slate)':k==='open'?'var(--red)':'var(--ink)';
+  let out=`<text class="hd" x="0" y="18">VEEVA CRM, Account</text><text class="hd" x="${rx}" y="18">Salesforce, Contact</text>`;
+  if(nw.length)out+=`<text class="hd" x="${rx}" y="${gy-10}">New fields to create</text>`;
+  A.forEach((a,i)=>{const e=eff(a),k=kind(a);if(k==='excl'||!e.target)return;const y1=top+i*rh+11,y2=ry[e.target]+11,x1=colW,x2=rx,m=(x1+x2)/2,on=a.v===sel;
+    out+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${col(k)}" stroke-width="${on?3.5:1.6}" ${k==='open'?'stroke-dasharray="5 4"':''} opacity="${on||!sel?1:.75}"/>`});
+  A.forEach((a,i)=>{const k=kind(a),y=top+i*rh,on=a.v===sel,t=cut(narrow?a.label:a.v);
+    out+=`<g class="nd" data-v="${esc(a.v)}" tabindex="0" role="button" aria-label="${esc(a.v)}"><rect x="0.5" y="${y}" width="${colW-1}" height="22" fill="${on?'var(--panel)':'var(--card)'}" stroke="${on?'var(--ink)':'var(--line)'}"/><text x="8" y="${y+15.5}" ${k==='excl'?'text-decoration="line-through" opacity=".5"':''} font-weight="${on?600:400}">${esc(t)}</text><circle cx="${colW}" cy="${y+11}" r="4" fill="${k==='excl'?'var(--line)':col(k)}"/></g>`});
+  [...ex,...nw].forEach(t=>{const y=ry[t],isNew=nw.includes(t),hit=A.find(a=>eff(a).target===t&&a.v===sel);
+    out+=`<g><rect x="${rx+.5}" y="${y}" width="${colW-1}" height="22" fill="var(--card)" stroke="${hit?'var(--ink)':isNew?'var(--red)':'var(--line)'}" ${isNew&&!A.some(a=>eff(a).target===t&&dec(a))?'stroke-dasharray="4 3"':''}/><text x="${rx+8}" y="${y+15.5}" font-weight="${hit?600:400}">${esc(cut(narrow?(sfLabel(t)||t):t))}</text></g>`});
+  s.innerHTML=out;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe($('bridge'));
+
+function panel(){
+  const a=A.find(x=>x.v===sel),d=dec(a)||{},e=eff(a),k=kind(a);
+  const badge={match:['b-match','Match'],open:[a.status==='link'?'b-link':'b-create',a.status==='link'?'Needs link':'Needs new field'],done:['b-done','Decided'],excl:['b-excl','Excluded']}[k];
+  const act=d.action||(a.status==='create'?'create':'link'),sp=a.spec||{};
+  const opts=CASE.sf.filter(f=>f.api!=='Id').map(f=>`<option value="${esc(f.api)}" ${f.api===(d.action==='link'?d.target:a.status==='create'?'':a.target)?'selected':''}>${esc(f.api)} (${esc(f.type)})</option>`).join('');
+  const types=['Text','Number','Checkbox','Picklist','Date','Email','Phone'].map(t=>`<option ${t===(d.newType||sp.type)?'selected':''}>${t}</option>`).join('');
+  let nm='';try{nm=localStorage.getItem('vsct-name')||''}catch(x){}
+  $('panel').innerHTML=`<span class="badge ${badge[0]}">${badge[1]}</span>
+  <h3>${esc(a.v)}</h3><div class="arrow">${e.act==='exclude'?'Not migrated':'to '+esc(e.target)+(e.act==='create'?' (new field)':'')}</div>
+  <dl><dt>VEEVA type</dt><dd>${esc(a.vtype)}</dd><dt>Filled</dt><dd>${a.fill} of ${CASE.rows} rows, ${a.distinct} distinct</dd><dt>Top values</dt><dd>${esc(a.samples.join(', '))}</dd></dl>
+  ${a.issues.length?`<ul class="iss">${a.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
+  <div class="prop"><p><b>Claude's proposal:</b> ${a.status==='create'?'create '+esc(a.target):(a.status==='match'?'match ':'link to ')+esc(a.target)}${a.conf?` (confidence ${a.conf}%)`:''}</p><p>${esc(a.why)}</p></div>
+  <form id="frm" novalidate><fieldset><legend>Your decision</legend>
+   <label class="opt"><input type="radio" name="act" value="link" ${act==='link'?'checked':''}>Link to an existing Salesforce field</label>
+   <div class="sub" data-for="link"><select id="tgt" aria-label="Salesforce field"><option value="">Choose a field</option>${opts}</select></div>
+   <label class="opt"><input type="radio" name="act" value="create" ${act==='create'?'checked':''}>Create a new field in Salesforce</label>
+   <div class="sub" data-for="create"><label class="f">API name<input type="text" id="napi" value="${esc(d.action==='create'?d.target:(a.status==='create'?a.target:a.v.replace(/_vod(__c)?$/,'')+'__c'))}"></label><label class="f">Type<select id="ntype">${types}</select></label><label class="f">Length or values<input type="text" id="nlen" value="${esc(d.newLen??[sp.length,sp.extra].filter(Boolean).join(', '))}"></label></div>
+   <label class="opt"><input type="radio" name="act" value="exclude" ${act==='exclude'?'checked':''}>Exclude from the migration</label>
+  </fieldset>
+  <label class="f">Transformation rule<textarea id="rule">${esc(d.rule??a.rule)}</textarea></label>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px"><label class="f">Note<input type="text" id="note" value="${esc(d.note||'')}"></label><label class="f">Decided by<input type="text" id="by" value="${esc(d.by||nm)}" autocomplete="name"></label></div>
+  <div class="btns"><button class="pri" type="submit">${dec(a)?'Update decision':a.status==='match'?'Confirm match':'Save decision'}</button>${dec(a)?'<button type="button" id="clr">Back to proposal</button>':''}</div>
+  <div class="msg" id="pmsg">${d.at?`Saved ${esc(new Date(d.at).toLocaleString())}${d.by?' by '+esc(d.by):''}`:''}</div></form>`;
+  const sync=()=>{const v=$('frm').act.value;document.querySelectorAll('.sub').forEach(x=>x.classList.toggle('off',x.dataset.for!==v))};sync();
+  $('frm').addEventListener('change',sync);
+  $('frm').addEventListener('submit',ev=>{ev.preventDefault();decide(a)});
+  $('clr')?.addEventListener('click',()=>{delete state.decisions[a.v];persist('Back to Claude\'s proposal.')});
+}
+
+function decide(a){
+  const f=$('frm'),act=f.act.value,m=$('pmsg');m.className='msg err';
+  const d={action:act,rule:$('rule').value.trim(),note:$('note').value.trim(),by:$('by').value.trim(),at:Date.now()};
+  if(act==='link'){d.target=$('tgt').value;if(!d.target){m.textContent='Choose the Salesforce field to link to.';return}}
+  if(act==='create'){d.target=$('napi').value.trim();d.newType=$('ntype').value;d.newLen=$('nlen').value.trim();
+    if(!/^[A-Za-z][A-Za-z0-9_]*__c$/.test(d.target)){m.textContent='A custom field API name starts with a letter and ends with __c.';return}
+    if(CASE.sf.some(x=>x.api===d.target)){m.textContent=`${d.target} already exists in Salesforce. Link to it instead.`;return}}
+  if(act==='exclude')d.target='';
+  try{localStorage.setItem('vsct-name',d.by)}catch(x){}
+  const twin=A.find(o=>o.v!==a.v&&d.target&&eff(o).target===d.target);
+  state.decisions[a.v]=d;
+  persist(twin?`Saved. Note: ${twin.v} also goes to ${d.target}.`:'Saved.');
+}
+
+async function persist(msg){
+  state.savedAt=Date.now();
+  const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({...state,local:true}))}catch(e){}};
+  if(!art)keep();
+  render();
+  const m=$('pmsg');if(m){m.className='msg';m.textContent=msg}
+  if(!art)return;
+  try{await art.publish(docWith())}
+  catch(e){const c=String(e?.code||e?.message||e);
+    if(/conflict/.test(c)){if(m)m.textContent='Someone saved at the same moment. The page reloads to their version.'}
+    else{art=null;mode='view';keep();saveLine();if(m)m.textContent=msg+' Kept in this browser only: you have view access.'}}
+}
+
+function docWith(){
+  const j=JSON.stringify(state).replace(/</g,'\\u003c');
+  const part=h=>SNAP.filter(x=>x.head===h).map(x=>x.k==='state'?`<script type="application/json" id="state" data-k="state">${j}</`+`script>`:x.html).join('\n');
+  return `<!DOCTYPE html>\n<html lang="en">\n<head>\n${part(true)}\n</head>\n<body>\n${part(false)}\n</body>\n</html>`;
+}
+
+const FILTERS=[['all','All'],['match','Match'],['link','To link'],['create','To create'],['open','Still open']];
+function table(){
+  $('chips').innerHTML=FILTERS.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const list=A.filter(a=>filter==='all'||(filter==='open'?kind(a)==='open':a.status===filter));
+  $('rows').innerHTML=list.length?list.map(a=>{const d=dec(a),e=eff(a);
+    const dt=!d?(a.status==='match'?'Match (auto)':'<span class="open">Open</span>'):d.action==='exclude'?'Excluded':(d.action==='create'?'Create ':'Link to ')+esc(d.target);
+    return `<tr data-v="${esc(a.v)}" class="${a.v===sel?'sel':''}"><td data-l="VEEVA field"><div class="api">${esc(a.v)}</div><div class="lab">${esc(a.label)}, ${esc(a.vtype)}</div></td><td class="n" data-l="Fill">${a.fill}/${CASE.rows}</td><td data-l="Proposal"><span class="badge b-${a.status}">${a.status==='match'?'Match':a.status==='link'?'Link':'Create'}</span> ${esc(a.target)}</td><td data-l="Decision">${dt}</td><td data-l="Data issues">${a.issues.length?esc(a.issues.join('; ')):'None'}</td></tr>`}).join(''):'<tr><td colspan="5">Nothing here: every action attribute is decided.</td></tr>';
+}
+
+const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=r=>r.map(x=>x.map(q).join(',')).join('\n')+'\n';
+function files(){
+  const log=[['veeva_field','veeva_type','proposal','proposed_target','decision','salesforce_field','rule','note','decided_by','decided_at']];
+  A.forEach(a=>{const d=dec(a);log.push([a.v,a.vtype,a.status,a.target,d?d.action:(a.status==='match'?'match (auto)':'open'),d?d.target:(a.status==='match'?a.target:''),d?d.rule:a.rule,d?.note,d?.by,d?new Date(d.at).toISOString():''])});
+  const spec=[['object','api_name','label','type','length_or_values','source_veeva_field','approved_by']];
+  A.forEach(a=>{const d=dec(a);if(d?.action==='create')spec.push(['Contact',d.target,d.target.replace(/__c$/,'').replace(/_/g,' '),d.newType,d.newLen,a.v,d.by])});
+  return{log:csv(log),spec:csv(spec)};
+}
+function exports(){const f=files();$('logp').textContent=f.log;$('specp').textContent=f.spec.split('\n').length>2?f.spec:f.spec+'(no new fields approved yet)'}
+
+function saveLine(){
+  $('save').innerHTML=mode==='page'?'Decisions save to this page: everyone who opens it sees them.':mode==='view'?'<b>Saved in this browser only.</b> You have view access, so others do not see your decisions.':'Decisions are kept in this browser.';
+}
+function render(){figs();draw(true);panel();table();exports()}
+
+function pick(v){sel=v;draw(true);panel();table();if(innerWidth<=900)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+$('svg').addEventListener('click',e=>{const g=e.target.closest('.nd');if(g)pick(g.dataset.v)});
+$('svg').addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.v)}});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(r)pick(r.dataset.v)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;table()}});
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cp]'),d=e.target.closest('[data-dl]');
+  if(c){const k=c.dataset.cp,t=k==='next'?$('nextp').textContent:files()[k];
+    try{await navigator.clipboard.writeText(t);$('m-'+k).textContent='Copied.'}catch(x){$('m-'+k).textContent='Copy was blocked. Select the text above and copy it.'}}
+  if(d&&dls){const k=d.dataset.dl;try{await dls.save({filename:k==='log'?'decision_log.csv':'field_spec.csv',data:files()[k]});$('m-'+k).textContent='Saved.'}catch(x){$('m-'+k).textContent='Download was declined.'}}
+});
+
+render();saveLine();
+const use=window.claude?.use;
+if(use){
+  use('artifact').then(a=>{art=a;mode=a?'page':'local';saveLine()}).catch(()=>{mode='local';saveLine()});
+  use('downloads').then(x=>{dls=x;if(x)document.querySelectorAll('.dl').forEach(b=>b.hidden=false)}).catch(()=>{});
+}else{mode='local';saveLine()}
+}
+</script>
+</body>
+</html>
