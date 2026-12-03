@@ -44,7 +44,7 @@ Compare the result with the Control Tower. Where does Claude Code agree, and whe
 
 **Step 3. Decide as the migration owner (15 min)**
 
-Open the Migration Control Tower. Click each red wire and make a decision: link, create or exclude. Edit the rule where you disagree. When all 12 are decided, download or copy `decision_log.csv` and `field_spec.csv` into this folder.
+Open the Migration Control Tower (dark theme by default; switch to Light in the top bar). Hover any VEEVA or Salesforce field to read its definition, then check the quality checks in the panel. Click each red wire and make a decision: link, create or exclude. Edit the rule where you disagree. When all 12 are decided, download or copy `decision_log.csv` and `field_spec.csv` into this folder.
 
 **Step 4. Build the load (20 min)**
 

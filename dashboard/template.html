@@ -4,201 +4,307 @@
 <meta charset="utf-8" data-k="m1">
 <meta name="viewport" content="width=device-width, initial-scale=1" data-k="m2">
 <title data-k="t">Migration Control Tower</title>
+<script data-k="th">try{document.documentElement.dataset.ui=localStorage.getItem('vsct-theme')||'dark'}catch(e){document.documentElement.dataset.ui='dark'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" data-k="f1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" data-k="f2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" data-k="f2">
 <style data-k="css">
-/* VOICE work: an operations page for the data migration owner, dense and exact
-   IDEA a cutover board: every VEEVA field wired to its Salesforce home, open wires in red
-   PICTURE the mapping bridge, VEEVA fields left, Salesforce fields right, new fields below
-   COLOUR white, ink #121212, red #e3120b for open decisions, slate #2e6f8e for matches, pale #e3ecf0 panels
-   TYPE Source Serif 4 600 display + Inter
-   LAYOUT title and figures across the top; bridge 7/12 beside a sticky decision panel; phone: title, bridge, panel */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5a6670,#9fb0ba);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb3d3);--panel:light-dark(#e3ecf0,#18262e);--line:light-dark(#c9d5db,#2c3d47);--card:light-dark(#ffffff,#0c1418)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE work: an operations console for the data migration owner, dense, exact, calm
+   IDEA a cutover patch board: every VEEVA field wired to its Salesforce home, open wires in red, each plug labelled with its definition
+   PICTURE the mapping bridge, VEEVA left, Salesforce right, new fields below; hover any plug for its definition card
+   COLOUR dark (default): graphite #0e1217, surfaces #151a21, ink #e7ecf1, blue #5aa9e6 match, coral #ff6b5e open, amber #e8b04a caution; light: white, ink #121212, slate #2e6f8e, red #e3120b
+   TYPE Inter for all text, IBM Plex Mono for API names
+   LAYOUT app bar; finding and five figures; bridge 7/12 beside a sticky decision panel; table; hand-over. Phone: stacked in that order */
+:root{color-scheme:dark;--bg:#0e1217;--s1:#151a21;--s2:#1b222b;--bd:#29323c;--ink:#e7ecf1;--mute:#8f9ba8;--acc:#5aa9e6;--red:#ff6b5e;--amb:#e8b04a;--sel:#1f3242;--shadow:0 18px 48px rgba(0,0,0,.55);--tab:#ff6b5e;--tabink:#0e1217}
+:root[data-ui=light]{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#f2f6f8;--bd:#d3dde3;--ink:#121212;--mute:#56636d;--acc:#2e6f8e;--red:#e3120b;--amb:#a96a00;--sel:#e3ecf0;--shadow:0 14px 40px rgba(18,24,30,.18);--tab:#e3120b;--tabink:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 12px;margin-bottom:14px}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,48px);max-width:22ch}
-h2{font-size:26px;margin-bottom:12px}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:20px}
-.lede{color:var(--mute);margin:12px 0 0;max-width:62ch}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-left:1px solid var(--line)}
-.fg{padding:0 14px;border-right:1px solid var(--line)}
-.fg b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(30px,3.6vw,44px);line-height:1;font-variant-numeric:tabular-nums}
-.fg span{font-size:13px;color:var(--mute)}
-.fg.r b{color:var(--red)}.fg.s b{color:var(--slate)}
-.prog{grid-column:1/-1;margin:14px 14px 0;height:8px;background:var(--panel)}
-.prog i{display:block;height:100%;background:var(--ink);transition:width .4s}
-.save{font-size:13px;color:var(--mute);margin-top:10px}
-.save b{color:var(--ink);font-weight:600}
-.main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;margin-top:24px;align-items:start}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-bottom:8px}
-.legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.mono,.api{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(3vw,16px)}
+.bar{position:sticky;top:0;z-index:20;background:var(--s1);border-bottom:1px solid var(--bd)}
+.bar .wrap{display:flex;align-items:center;gap:14px;min-height:58px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.sp{flex:1}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--bd);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+.pill.loc i{background:var(--amb)}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;padding:3px;gap:2px;background:var(--s2)}
+.seg button{border:0;background:transparent;min-height:34px;padding:0 12px;border-radius:6px;font-size:13px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--s1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.hero{padding-block:28px 8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:end}
+.tab{display:inline-block;background:var(--tab);color:var(--tabink);font-weight:600;font-size:13px;padding:3px 10px;border-radius:3px;margin-bottom:12px}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.025em;font-weight:650;margin:0;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px;font-weight:600}
+h3{font-size:15px;margin:0 0 6px;font-weight:600}
+.lede{color:var(--mute);margin:0;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.k{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+.k b{display:block;font-size:30px;line-height:1.1;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.k span{font-size:13px;color:var(--mute)}
+.k.m b{color:var(--acc)}.k.r b{color:var(--red)}.k.a b{color:var(--amb)}
+.meter{height:6px;border-radius:3px;background:var(--s2);margin-top:10px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.kt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kt button{min-height:32px;font-size:13px;padding:0 10px}
+.ws{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;margin-top:20px;align-items:start}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.srch{flex:1 1 200px;position:relative}
+.srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none}
+.srch input[type=search]{padding-left:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;font-size:13px;padding:0 11px;border-radius:99px;border:1px solid var(--bd);background:transparent;color:var(--mute);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button[aria-pressed=true] .lab{color:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer;min-height:34px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:24px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend em{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amb);margin-right:6px}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+kbd{font:12px "IBM Plex Mono",monospace;border:1px solid var(--bd);border-bottom-width:2px;border-radius:4px;padding:0 5px;color:var(--ink)}
 .bridge{position:relative}
-.bridge svg{display:block;width:100%}
-.bridge svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
-.bridge .hd{font-weight:600;fill:var(--mute)}
-.bridge .nd{cursor:pointer}
-.bridge .nd:hover rect{stroke:var(--ink)}
-.bridge .nd:focus{outline:none}
-.bridge .nd:focus rect{stroke:var(--ink);stroke-width:2}
-.panel{background:var(--panel);padding:20px;position:sticky;top:12px}
-.panel h3{font-size:18px;margin:4px 0 2px;overflow-wrap:anywhere}
-.arrow{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
-.badge{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1.5px solid;white-space:nowrap}
-.b-match{color:var(--slate)}.b-link,.b-create{color:var(--red)}.b-done{color:var(--ink)}.b-excl{color:var(--mute)}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:14px 0}
+.bridge svg{display:block;width:100%;overflow:visible}
+.bridge text{font:13px "IBM Plex Mono",ui-monospace,monospace;fill:var(--ink)}
+.bridge text.hd{font:600 13px Inter,system-ui,sans-serif;fill:var(--mute)}
+.bridge .nd,.bridge .nt{cursor:pointer;transition:opacity .15s}
+.bridge path{transition:opacity .15s}
+.bridge .nd:focus,.bridge .nt:focus{outline:none}
+.bridge .nd:focus rect.box,.bridge .nt:focus rect.box,.bridge .nd:hover rect.box,.bridge .nt:hover rect.box{stroke:var(--acc)}
+.bridge .dim{opacity:.22}
+svg.hov .nd:not(.hl),svg.hov .nt:not(.hl),svg.hov path:not(.hl){opacity:.18}
+svg.hov path.hl{stroke-width:3px}
+.panel{position:sticky;top:74px;max-height:calc(100vh - 88px);overflow:auto}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.b-match{color:var(--acc)}.b-link,.b-create,.b-open{color:var(--red)}.b-done{color:var(--ink)}.b-excl{color:var(--mute)}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px}
+.pt{font-size:17px;font-weight:500;overflow-wrap:anywhere;margin:0}
+.to{color:var(--mute);font-size:14px;overflow-wrap:anywhere;margin:2px 0 14px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.side{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:13.5px}
+.side .sys{font-size:12px;font-weight:600;color:var(--mute)}
+.side .api{font-size:13px;margin:2px 0 6px;overflow-wrap:anywhere}
+.side p{margin:0 0 8px}
+.side dl,.tip dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:0}
 dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
-.iss{color:var(--red);margin:0;padding-left:18px;font-size:14px}
-.prop{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:12px 0;font-size:14px}
+.qa{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px;font-size:14px}
+.qa li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+.qa svg{margin-top:2px}
+.prop{border-top:1px solid var(--bd);padding-top:12px;margin-top:4px;font-size:14px}
 .prop p{margin:4px 0}
-fieldset{border:0;padding:0;margin:0 0 10px}
-legend{font-weight:600;font-size:14px;margin-bottom:4px}
-.opt{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
-.opt input{width:20px;height:20px;accent-color:var(--ink)}
-.sub{padding:4px 0 8px 28px;display:grid;gap:8px}
+.conf{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.conf .meter{flex:1;margin:0;max-width:160px}
+.conf .meter i{background:var(--acc)}
+fieldset{border:0;padding:0;margin:14px 0 8px}
+legend{font-weight:600;font-size:14px;margin-bottom:4px;padding:0}
+.opt{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14.5px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--acc)}
+.sub{padding:2px 0 8px 28px;display:grid;gap:8px}
 .sub.off{display:none}
 label.f{display:grid;gap:3px;font-size:13px;color:var(--mute)}
-input[type=text],select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:9px 10px;width:100%;min-height:44px}
-textarea{min-height:72px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button:hover{filter:brightness(.92)}
+input[type=text],input[type=search],select,textarea{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:9px 10px;width:100%;min-height:42px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:600 14px Inter,system-ui,sans-serif;min-height:42px;padding:0 15px;border:1px solid var(--bd);border-radius:7px;background:var(--s2);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:root:not([data-ui=light]) button.pri{color:#06121c}
+button:hover{filter:brightness(1.08)}
 button:active{transform:translateY(1px)}
-.msg{font-size:14px;min-height:22px;margin-top:8px}
+.msg{font-size:13.5px;min-height:20px;margin-top:8px;color:var(--mute)}
 .msg.err{color:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chips button{min-height:36px;font-size:14px;padding:0 12px;border-color:var(--line)}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
-td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--bd);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--bd);padding:9px 10px;vertical-align:top}
 tbody tr{cursor:pointer}
-tbody tr:hover,tbody tr.sel{background:var(--panel)}
+tbody tr:hover{background:var(--s2)}
+tbody tr.sel{background:var(--sel)}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.api{font-weight:600;overflow-wrap:anywhere}.lab{color:var(--mute);font-size:13px}
+td .api{font-size:13px;overflow-wrap:anywhere}
+.lab{color:var(--mute);font-size:13px}
 .open{color:var(--red);font-weight:600}
-.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}
-.ex section{background:var(--panel);padding:18px}
+[data-tip-v],[data-tip-t]{text-decoration:underline dotted var(--mute);text-underline-offset:3px}
+.bridge [data-tip-v],.bridge [data-tip-t]{text-decoration:none}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
 .ex p{margin:0 0 10px;font-size:14px;color:var(--mute)}
-pre{background:var(--card);border:1px solid var(--line);padding:10px;font-size:13px;max-height:200px;overflow:auto;margin:0;white-space:pre}
-.note{font-size:13px;color:var(--mute);margin-top:18px}
-details{margin-top:16px;font-size:15px}
+pre{background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:10px;font:12.5px/1.5 "IBM Plex Mono",monospace;max-height:190px;overflow:auto;margin:0;white-space:pre}
+.note{font-size:13px;color:var(--mute);margin:14px 0 40px}
+details{margin-top:14px;font-size:14.5px}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 ol{padding-left:20px}
-@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.sec{margin-top:20px}
+.tip{position:fixed;z-index:50;left:0;top:0;width:min(360px,calc(100vw - 24px));background:var(--s1);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow);padding:14px;font-size:13.5px;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;visibility:visible;transform:none}
+.tip .th{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tip .sysv,.tip .syst{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:4px}
+.tip .sysv{background:color-mix(in srgb,var(--amb) 22%,transparent);color:var(--amb)}
+.tip .syst{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.tip .tl{color:var(--mute);font-size:13px}
+.tip .api{font-size:14px;margin:8px 0 4px;overflow-wrap:anywhere;font-weight:500}
+.tip p{margin:0 0 10px}
+.tip .tf{border-top:1px solid var(--bd);margin-top:10px;padding-top:8px}
+.iss{color:var(--red);margin:8px 0 0;padding-left:16px}
+@media(max-width:980px){.ws{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}.hrow{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){.brand small{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--bd)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@media(prefers-reduced-motion:reduce){.meter i,.tip,.bridge path,.bridge .nd,.bridge .nt{transition:none}}
 </style>
 <script type="application/json" id="case" data-k="case">__CASE__</script>
 <script type="application/json" id="state" data-k="state">{"decisions":{},"savedAt":0}</script>
 </head>
 <body>
-<div class="band" data-k="b1"><div class="wrap">
-  <div class="top">
-    <div>
-      <span class="tab">VEEVA to Salesforce migration</span>
-      <h1 id="headline">12 of 20 VEEVA attributes need your decision before the load</h1>
-      <p class="lede">Claude Code compared the VEEVA CRM export (Account, 100 HCP rows) with the Salesforce Contact setup. Matches migrate as they are. Each red wire needs your call: link it to an existing Salesforce field, or create a new one.</p>
+<header class="bar" data-k="b0"><div class="wrap">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="5" width="11" height="8" rx="2" fill="var(--amb)"/><rect x="1" y="17" width="11" height="8" rx="2" fill="var(--amb)" opacity=".55"/><rect x="18" y="5" width="11" height="8" rx="2" fill="var(--acc)"/><rect x="18.5" y="17.5" width="10" height="7" rx="2" fill="none" stroke="var(--red)" stroke-dasharray="3 2"/><path d="M12 9H18M12 21H18" stroke="var(--ink)" stroke-width="1.5" fill="none"/></svg><div>Migration Control Tower<small>VEEVA CRM Account to Salesforce Contact</small></div></div>
+  <div class="sp"></div>
+  <span class="pill" id="save">Checking how decisions save…</span>
+  <div class="seg" role="group" aria-label="Theme"><button type="button" data-ui="dark">Dark</button><button type="button" data-ui="light">Light</button></div>
+</div></header>
+<main data-k="b1"><div class="wrap">
+  <section class="hero">
+    <div class="hrow">
+      <div><span class="tab">VEEVA to Salesforce migration</span><h1 id="headline">12 of 20 VEEVA attributes need your decision before the load</h1></div>
+      <p class="lede">Claude Code compared the VEEVA CRM export (100 HCP accounts, 20 fields) with the Salesforce Contact setup. Hover any field to read its definition and check the proposal. Matches migrate as they are; each red wire needs your decision: link it to an existing field or create a new one.</p>
     </div>
-    <div class="figs" id="figs"></div>
-  </div>
-  <div class="save" id="save">Loading how decisions are saved…</div>
-  <div class="main">
-    <div>
-      <div class="legend"><span><i style="border-color:var(--slate)"></i>Match</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>Needs decision</span><span><i style="border-color:var(--ink)"></i>Decided</span><span>Click a field to decide</span></div>
-      <div class="bridge" id="bridge" aria-label="Mapping from VEEVA fields to Salesforce fields"><svg id="svg" role="img"></svg></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <section class="ws">
+    <div class="card">
+      <div class="tools">
+        <div class="srch"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="var(--mute)" stroke-width="1.6" fill="none"/><path d="M11 11l3.5 3.5" stroke="var(--mute)" stroke-width="1.6"/></svg><input type="search" id="q" placeholder="Search field, label or definition" aria-label="Search fields"></div>
+        <label class="chk"><input type="checkbox" id="all">All 24 Salesforce fields</label>
+      </div>
+      <div class="chips" id="chips" style="margin-bottom:12px"></div>
+      <div class="legend"><span><i style="border-color:var(--acc)"></i>Match</span><span><i style="border-color:var(--red);border-top-style:dashed"></i>Needs decision</span><span><i style="border-color:var(--ink)"></i>Decided</span><span><em></em>Data issues</span></div>
+      <p class="hint">Hover a field for its definition. Click to decide. <kbd>↑</kbd> <kbd>↓</kbd> move between fields, <kbd>N</kbd> jumps to the next open one.</p>
+      <div class="bridge" id="bridge"><svg id="svg" role="group" aria-label="Mapping from VEEVA fields to Salesforce fields"></svg></div>
     </div>
-    <aside class="panel" id="panel" aria-live="polite"></aside>
-  </div>
-</div></div>
-<div class="band" style="padding-top:0" data-k="b2"><div class="wrap">
-  <h2>All 20 attributes</h2>
-  <div class="chips" id="chips"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>VEEVA field</th><th>Fill</th><th>Proposal</th><th>Decision</th><th>Data issues</th></tr></thead><tbody id="rows"></tbody></table></div>
-</div></div>
-<div class="band" style="padding-top:0" data-k="b3"><div class="wrap">
-  <h2>Hand over to the build</h2>
-  <div class="ex">
-    <section><h3>Decision log</h3><p>Every attribute with its decision and rule. Claude Code reads this file to build the load.</p><pre id="logp"></pre><div class="btns"><button data-dl="log" class="dl" hidden>Download CSV</button><button data-cp="log">Copy</button></div><div class="msg" id="m-log"></div></section>
-    <section><h3>Field creation spec</h3><p>New Salesforce fields you approved, ready for the Salesforce admin.</p><pre id="specp"></pre><div class="btns"><button data-dl="spec" class="dl" hidden>Download CSV</button><button data-cp="spec">Copy</button></div><div class="msg" id="m-spec"></div></section>
-    <section><h3>Next prompt for Claude Code</h3><p>Save the two files in the case folder, then paste this prompt.</p><pre id="nextp" style="white-space:pre-wrap">Read decision_log.csv and field_spec.csv in this folder. Build the final field mapping. Write scripts/transform.py that turns data/veeva_crm_accounts.xlsx into salesforce_contact_load.csv, applying each rule. List every row that would fail the load, and why.</pre><div class="btns"><button data-cp="next">Copy</button></div><div class="msg" id="m-next"></div></section>
-  </div>
-  <details><summary>How this case works</summary><ol>
-    <li>Claude Code profiles <b>veeva_crm_accounts.xlsx</b>: fill rate, values and data issues per column.</li>
-    <li>It compares each column with <b>salesforce_crm_schema.xlsx</b> by meaning, type and values, not by name alone, and proposes match, link or create.</li>
-    <li>The migration owner decides every open wire here. Claude Code proposes; the owner decides.</li>
-    <li>Claude Code reads the decision log and builds the transform and load file.</li>
-  </ol></details>
-  <p class="note">Fictional sample data for a workshop. VEEVA-style field names; no real people or organisations.</p>
-</div></div>
+    <aside class="card panel" id="panel" aria-live="polite"></aside>
+  </section>
+  <section class="card sec">
+    <h2>All 20 attributes</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>VEEVA field</th><th>Fill</th><th>Proposal</th><th>Decision</th><th>Data issues</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <section class="sec">
+    <h2>Hand over to the build</h2>
+    <div class="ex">
+      <div class="card"><h3>Decision log</h3><p>Every attribute with its decision and rule. Claude Code reads this file to build the load.</p><pre id="logp"></pre><div class="btns"><button data-dl="log" class="dl" hidden>Download CSV</button><button data-cp="log">Copy</button></div><div class="msg" id="m-log"></div></div>
+      <div class="card"><h3>Field creation spec</h3><p>New Salesforce fields you approved, ready for the Salesforce admin.</p><pre id="specp"></pre><div class="btns"><button data-dl="spec" class="dl" hidden>Download CSV</button><button data-cp="spec">Copy</button></div><div class="msg" id="m-spec"></div></div>
+      <div class="card"><h3>Next prompt for Claude Code</h3><p>Save the two files in the case folder, then paste this prompt.</p><pre id="nextp" style="white-space:pre-wrap">Read decision_log.csv and field_spec.csv in this folder. Build the final field mapping. Write scripts/transform.py that turns data/veeva_crm_accounts.xlsx into salesforce_contact_load.csv, applying each rule. List every row that would fail the load, and why.</pre><div class="btns"><button data-cp="next">Copy</button></div><div class="msg" id="m-next"></div></div>
+    </div>
+    <details><summary>How this case works</summary><ol>
+      <li>Claude Code profiles <b>veeva_crm_accounts.xlsx</b>: fill rate, values and data issues per column.</li>
+      <li>It compares each column with <b>salesforce_crm_schema.xlsx</b> by meaning, type and values, not by name alone, and proposes match, link or create.</li>
+      <li>The migration owner checks each proposal against both definitions and decides every open wire here.</li>
+      <li>Claude Code reads the decision log and builds the transform and the load file.</li>
+    </ol></details>
+    <p class="note">Fictional sample data for a workshop. VEEVA-style field names; no real people or organisations.</p>
+  </section>
+</div></main>
+<div class="tip" id="tip" role="tooltip" data-k="tip"></div>
 <script data-k="js">
 {
 const SNAP=[...document.querySelectorAll('head>[data-k],body>[data-k]')].map(e=>({head:e.parentNode===document.head,k:e.dataset.k,html:e.outerHTML}));
 const CASE=JSON.parse(document.getElementById('case').textContent);
 let state=JSON.parse(document.getElementById('state').textContent);
-const LS='vsct-state',A=CASE.attrs,ACT=A.filter(a=>a.status!=='match');
+const LS='vsct-state',A=CASE.attrs,ACT=A.filter(a=>a.status!=='match'),N=CASE.rows;
+const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}};
 // browser copy only for viewers who cannot save to the page
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.local&&l.savedAt>state.savedAt){delete l.local;state=l}}catch(e){}
-let sel=A.find(a=>a.status!=='match'&&!state.decisions[a.v])?.v||A[0].v,filter='all',art=null,dls=null,mode='wait';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sfLabel=api=>CASE.sf.find(f=>f.api===api)?.label;
 const dec=a=>state.decisions[a.v];
+const nextOpen=()=>ACT.find(a=>!dec(a));
+let sel=ss('vsct-sel');if(!A.some(a=>a.v===sel))sel=(nextOpen()||A[0]).v;
+let filter='all',query='',showAll=false,art=null,dls=null,mode='wait';
+const SF=api=>CASE.sf.find(f=>f.api===api);
 // where the attribute lands now: proposal, or the owner's decision
-const eff=a=>{const d=dec(a);if(!d)return{act:a.status==='create'?'create':'link',target:a.target,done:a.status==='match'};if(d.action==='exclude')return{act:'exclude',target:'',done:true};return{act:d.action,target:d.target,done:true}};
+const eff=a=>{const d=dec(a);if(!d)return{act:a.status==='create'?'create':'link',target:a.target};return{act:d.action,target:d.action==='exclude'?'':d.target}};
 const kind=a=>{const d=dec(a);if(d)return d.action==='exclude'?'excl':'done';return a.status==='match'?'match':'open'};
+// the target as a field: an existing Salesforce field, or the proposed or decided new one
+function tgt(a){const e=eff(a);if(!e.target)return null;const f=SF(e.target);if(f)return{...f,isNew:false};
+  const d=dec(a),sp=a.spec||{},mine=d?.action==='create',len=mine?d.newLen:[sp.length,sp.extra].filter(Boolean).join(', ');
+  return{api:e.target,label:mine?e.target.replace(/__c$/,'').replace(/_/g,' '):sp.label,type:(mine?d.newType:sp.type)||'',len:parseInt(len)||'',values:len,req:'No',isNew:true,def:`New custom field proposed for ${a.v}. ${a.def}`}}
+const fits=a=>{const s=(a.v+' '+a.label+' '+a.target+' '+a.def+' '+(eff(a).target||'')).toLowerCase();
+  const fm=filter==='all'||(filter==='open'?kind(a)==='open':a.status===filter);return fm&&(!query||s.includes(query))};
 
-function figs(){
-  const n=ACT.filter(a=>dec(a)).length,c=s=>A.filter(a=>a.status===s).length;
-  $('figs').innerHTML=`<div class="fg s"><b>${c('match')}</b><span>Match</span></div><div class="fg r"><b>${c('link')}</b><span>To link</span></div><div class="fg r"><b>${c('create')}</b><span>To create</span></div><div class="fg"><b>${n}/${ACT.length}</b><span>Decided</span></div><div class="prog" title="${n} of ${ACT.length} decided"><i style="width:${n/ACT.length*100}%"></i></div>`;
+const ICON={ok:'<svg width="16" height="16" viewBox="0 0 16 16" aria-label="OK"><circle cx="8" cy="8" r="7.5" fill="var(--acc)"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="var(--s1)" stroke-width="1.8" fill="none"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Check"><path d="M8 1l7.4 13.5H.6z" fill="var(--amb)"/><path d="M8 6v4M8 11.6v1" stroke="var(--s1)" stroke-width="1.7"/></svg>',
+  fail:'<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Problem"><circle cx="8" cy="8" r="7.5" fill="var(--red)"/><path d="M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6" stroke="var(--s1)" stroke-width="1.8"/></svg>',
+  info:'<svg width="16" height="16" viewBox="0 0 16 16" aria-label="Info"><circle cx="8" cy="8" r="7" stroke="var(--mute)" stroke-width="1.4" fill="none"/><path d="M8 7v4.5M8 4.6v1" stroke="var(--mute)" stroke-width="1.7"/></svg>'};
+// quality checks the owner reads before deciding
+function qa(a){
+  const e=eff(a),t=tgt(a),d=dec(a),out=[];
+  if(!t)return[['warn','Excluded: this data is not migrated. Make sure nobody needs it in Salesforce.']];
+  if(d&&e.target!==a.target)out.push(['warn',`You changed the target from ${a.target}. Compare both definitions.`]);
+  else if(a.status==='match')out.push(['ok',`Same business meaning (confidence ${a.conf}%)`]);
+  else if(a.status==='link')out.push(['warn','Same meaning, different name, type or values: check the rule']);
+  else out.push(['warn','No Salesforce field holds this data: a new field is needed']);
+  const L=parseInt(t.len);
+  if(L&&a.maxlen>L)out.push(['fail',`Longest value has ${a.maxlen} characters; the target holds ${L}`]);
+  else if(L)out.push(['ok',`Longest value has ${a.maxlen} characters and fits ${L}`]);
+  else out.push(['info',`Target type ${t.type}: the rule converts the values`]);
+  if(t.req==='Yes')out.push(N-a.fill>0?['fail',`${N-a.fill} blank values, but the target is required`]:['ok','Target is required and no value is blank']);
+  if(a.issues.length)a.issues.forEach(i=>out.push([/duplicate|no Salesforce code|invalid|no Territory|leading zero/.test(i)?'fail':'warn',i]));
+  else out.push(['ok','No data issues found in the 100 rows']);
+  return out;
+}
+
+function kpis(){
+  const n=ACT.filter(a=>dec(a)).length,c=s=>A.filter(a=>a.status===s),cd=s=>c(s).filter(a=>dec(a)).length,iss=A.filter(a=>a.issues.length).length,nx=nextOpen();
+  $('kpis').innerHTML=`<div class="k m"><b>${c('match').length}</b><span>Match: migrate as they are</span></div>
+  <div class="k r"><b>${c('link').length}</b><span>To link, ${cd('link')} decided</span></div>
+  <div class="k r"><b>${c('create').length}</b><span>To create, ${cd('create')} decided</span></div>
+  <div class="k a"><b>${iss}</b><span>Fields with data issues</span></div>
+  <div class="k"><div class="kt"><b>${n}/${ACT.length}</b>${nx?`<button type="button" id="gonext" title="Next open: ${esc(nx.v)}">Next open</button>`:''}</div><span>Decisions made</span><div class="meter" title="${n} of ${ACT.length} decided"><i style="width:${n/ACT.length*100}%"></i></div></div>`;
   $('headline').textContent=n===ACT.length?`All ${ACT.length} decisions made: ready to build the load file`:`${ACT.length-n} of ${A.length} VEEVA attributes need your decision before the load`;
+  $('gonext')?.addEventListener('click',()=>pick(nextOpen().v,true));
 }
 
 let lastW=0;
 function draw(force){
   const s=$('svg'),W=$('bridge').clientWidth;if(!W||(!force&&W===lastW))return;lastW=W;
-  const narrow=W<600,rh=27,top=36,colW=narrow?(W-44)/2:Math.min(270,(W-130)/2),rx=W-colW,max=Math.floor((colW-26)/7.1);
+  const narrow=W<600,rh=28,bh=22,top=34,colW=narrow?(W-40)/2:Math.min(285,(W-100)/2),rx=W-colW,cw=narrow?7.2:7.8,max=Math.floor((colW-(narrow?18:34))/cw);
   const cut=t=>t.length>max?t.slice(0,max-1)+'…':t;
   const ord=api=>{const i=CASE.sf.findIndex(f=>f.api===api);return i<0?999:i};
-  const ex=[],nw=[];
-  A.forEach(a=>{const e=eff(a);if(e.act==='exclude'||!e.target)return;const L=e.act==='create'?nw:ex;if(!L.includes(e.target))L.push(e.target)});
-  ex.sort((x,y)=>ord(x)-ord(y));
-  const ry={};ex.forEach((t,i)=>ry[t]=top+i*rh);const gy=top+ex.length*rh+30;nw.forEach((t,i)=>ry[t]=gy+i*rh);
-  const H=Math.max(top+A.length*rh,gy+nw.length*rh)+6;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const col=k=>k==='match'?'var(--slate)':k==='open'?'var(--red)':'var(--ink)';
-  let out=`<text class="hd" x="0" y="18">VEEVA CRM, Account</text><text class="hd" x="${rx}" y="18">Salesforce, Contact</text>`;
-  if(nw.length)out+=`<text class="hd" x="${rx}" y="${gy-10}">New fields to create</text>`;
-  A.forEach((a,i)=>{const e=eff(a),k=kind(a);if(k==='excl'||!e.target)return;const y1=top+i*rh+11,y2=ry[e.target]+11,x1=colW,x2=rx,m=(x1+x2)/2,on=a.v===sel;
-    out+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${col(k)}" stroke-width="${on?3.5:1.6}" ${k==='open'?'stroke-dasharray="5 4"':''} opacity="${on||!sel?1:.75}"/>`});
-  A.forEach((a,i)=>{const k=kind(a),y=top+i*rh,on=a.v===sel,t=cut(narrow?a.label:a.v);
-    out+=`<g class="nd" data-v="${esc(a.v)}" tabindex="0" role="button" aria-label="${esc(a.v)}"><rect x="0.5" y="${y}" width="${colW-1}" height="22" fill="${on?'var(--panel)':'var(--card)'}" stroke="${on?'var(--ink)':'var(--line)'}"/><text x="8" y="${y+15.5}" ${k==='excl'?'text-decoration="line-through" opacity=".5"':''} font-weight="${on?600:400}">${esc(t)}</text><circle cx="${colW}" cy="${y+11}" r="4" fill="${k==='excl'?'var(--line)':col(k)}"/></g>`});
-  [...ex,...nw].forEach(t=>{const y=ry[t],isNew=nw.includes(t),hit=A.find(a=>eff(a).target===t&&a.v===sel);
-    out+=`<g><rect x="${rx+.5}" y="${y}" width="${colW-1}" height="22" fill="var(--card)" stroke="${hit?'var(--ink)':isNew?'var(--red)':'var(--line)'}" ${isNew&&!A.some(a=>eff(a).target===t&&dec(a))?'stroke-dasharray="4 3"':''}/><text x="${rx+8}" y="${y+15.5}" font-weight="${hit?600:400}">${esc(cut(narrow?(sfLabel(t)||t):t))}</text></g>`});
+  const used=new Set(),nw=[];
+  A.forEach(a=>{const e=eff(a);if(!e.target)return;if(SF(e.target))used.add(e.target);else if(!nw.includes(e.target))nw.push(e.target)});
+  const ex=(showAll?CASE.sf.filter(f=>f.api!=='Id').map(f=>f.api):[...used]).sort((x,y)=>ord(x)-ord(y));
+  const ry={};ex.forEach((t,i)=>ry[t]=top+i*rh);const gy=top+ex.length*rh+32;nw.forEach((t,i)=>ry[t]=gy+i*rh);
+  const H=Math.max(top+A.length*rh,gy+nw.length*rh)+4;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const col=k=>k==='match'?'var(--acc)':k==='open'?'var(--red)':'var(--ink)';
+  let out=`<text class="hd" x="0" y="16">VEEVA CRM, Account</text><text class="hd" x="${rx}" y="16">Salesforce, Contact</text>`;
+  if(nw.length)out+=`<text class="hd" x="${rx}" y="${gy-11}">New fields to create</text>`;
+  A.forEach((a,i)=>{const e=eff(a),k=kind(a);if(!e.target)return;const y1=top+i*rh+bh/2,y2=ry[e.target]+bh/2,x1=colW+5,x2=rx-1,m=(x1+x2)/2,on=a.v===sel;
+    out+=`<path data-v="${esc(a.v)}" data-t="${esc(e.target)}" class="${fits(a)?'':'dim'}" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" fill="none" stroke="${col(k)}" stroke-width="${on?3:1.5}" ${k==='open'?'stroke-dasharray="5 4"':''}/>`});
+  A.forEach((a,i)=>{const k=kind(a),y=top+i*rh,on=a.v===sel;
+    out+=`<g class="nd ${fits(a)?'':'dim'}" data-v="${esc(a.v)}" data-tip-v="${esc(a.v)}" tabindex="0" role="button" aria-label="${esc(a.v+', '+a.label)}"><rect class="box" x=".5" y="${y}" width="${colW-1}" height="${bh}" rx="4" fill="${on?'var(--sel)':'var(--s2)'}" stroke="${on?'var(--acc)':'var(--bd)'}"/><rect x=".5" y="${y}" width="3" height="${bh}" rx="1.5" fill="${k==='excl'?'var(--bd)':col(k)}"/><text x="10" y="${y+15.5}" ${k==='excl'?'text-decoration="line-through" opacity=".5"':''} font-weight="${on?500:400}">${esc(cut(narrow?a.label:a.v))}</text>${a.issues.length&&!narrow?`<circle cx="${colW-12}" cy="${y+bh/2}" r="3.5" fill="var(--amb)"/>`:''}<circle cx="${colW+1}" cy="${y+bh/2}" r="3.5" fill="${k==='excl'?'var(--bd)':col(k)}"/></g>`});
+  [...ex,...nw].forEach(t=>{const y=ry[t],isNew=nw.includes(t),src=A.filter(a=>eff(a).target===t),hit=src.some(a=>a.v===sel),unused=!src.length,f=SF(t);
+    const lab=narrow?(f?.label||t.replace(/__c$/,'').replace(/_/g,' ')):t,ok=src.some(a=>dec(a));
+    out+=`<g class="nt ${src.length&&!src.some(fits)?'dim':''}" data-t="${esc(t)}" data-tip-t="${esc(t)}" tabindex="0" role="button" aria-label="${esc(t)}"><rect class="box" x="${rx+.5}" y="${y}" width="${colW-1}" height="${bh}" rx="4" fill="${hit?'var(--sel)':unused?'transparent':'var(--s2)'}" stroke="${hit?'var(--acc)':isNew&&!ok?'var(--red)':'var(--bd)'}" ${isNew&&!ok?'stroke-dasharray="4 3"':''}/><text x="${rx+9}" y="${y+15.5}" ${unused?'fill="var(--mute)"':''} font-weight="${hit?500:400}">${esc(cut(lab))}</text></g>`});
   s.innerHTML=out;
 }
 const ro=new ResizeObserver(()=>draw());ro.observe($('bridge'));
 
+function sideV(a){return`<div class="side"><div class="sys">VEEVA source</div><div class="api">${esc(a.v)}</div><p>${esc(a.def)}</p><dl><dt>Type</dt><dd>${esc(a.vtype)}</dd>${a.values?`<dt>Values</dt><dd>${esc(a.values)}</dd>`:''}<dt>Filled</dt><dd>${a.fill} of ${N}, ${a.distinct} distinct</dd><dt>Examples</dt><dd>${esc(a.samples.slice(0,3).join(', '))}</dd></dl></div>`}
+function sideT(t){if(!t)return`<div class="side"><div class="sys">Salesforce target</div><p>Not migrated: excluded by the owner.</p></div>`;
+  return`<div class="side"><div class="sys">Salesforce target${t.isNew?', new field':''}</div><div class="api">${esc(t.api)}</div><p>${esc(t.def)}</p><dl><dt>Type</dt><dd>${esc(t.type)}${t.len&&!t.isNew?' ('+esc(t.len)+')':''}</dd>${t.values?`<dt>Values</dt><dd>${esc(t.values)}</dd>`:''}<dt>Required</dt><dd>${esc(t.req)}</dd></dl></div>`}
+
 function panel(){
-  const a=A.find(x=>x.v===sel),d=dec(a)||{},e=eff(a),k=kind(a);
-  const badge={match:['b-match','Match'],open:[a.status==='link'?'b-link':'b-create',a.status==='link'?'Needs link':'Needs new field'],done:['b-done','Decided'],excl:['b-excl','Excluded']}[k];
-  const act=d.action||(a.status==='create'?'create':'link'),sp=a.spec||{};
+  const a=A.find(x=>x.v===sel),d=dec(a)||{},e=eff(a),k=kind(a),sp=a.spec||{},t=tgt(a);
+  const badge={match:['b-match','Match'],open:['b-open',a.status==='link'?'Needs link':'Needs new field'],done:['b-done','Decided'],excl:['b-excl','Excluded']}[k];
+  const act=d.action||(a.status==='create'?'create':'link');
   const opts=CASE.sf.filter(f=>f.api!=='Id').map(f=>`<option value="${esc(f.api)}" ${f.api===(d.action==='link'?d.target:a.status==='create'?'':a.target)?'selected':''}>${esc(f.api)} (${esc(f.type)})</option>`).join('');
-  const types=['Text','Number','Checkbox','Picklist','Date','Email','Phone'].map(t=>`<option ${t===(d.newType||sp.type)?'selected':''}>${t}</option>`).join('');
+  const types=['Text','Number','Checkbox','Picklist','Date','Email','Phone'].map(x=>`<option ${x===(d.newType||sp.type)?'selected':''}>${x}</option>`).join('');
   let nm='';try{nm=localStorage.getItem('vsct-name')||''}catch(x){}
-  $('panel').innerHTML=`<span class="badge ${badge[0]}">${badge[1]}</span>
-  <h3>${esc(a.v)}</h3><div class="arrow">${e.act==='exclude'?'Not migrated':'to '+esc(e.target)+(e.act==='create'?' (new field)':'')}</div>
-  <dl><dt>VEEVA type</dt><dd>${esc(a.vtype)}</dd><dt>Filled</dt><dd>${a.fill} of ${CASE.rows} rows, ${a.distinct} distinct</dd><dt>Top values</dt><dd>${esc(a.samples.join(', '))}</dd></dl>
-  ${a.issues.length?`<ul class="iss">${a.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
-  <div class="prop"><p><b>Claude's proposal:</b> ${a.status==='create'?'create '+esc(a.target):(a.status==='match'?'match ':'link to ')+esc(a.target)}${a.conf?` (confidence ${a.conf}%)`:''}</p><p>${esc(a.why)}</p></div>
+  const more=ACT.some(x=>!dec(x)&&x.v!==a.v);
+  $('panel').innerHTML=`<div class="ph"><span class="badge ${badge[0]}">${badge[1]}</span><span class="lab">${A.indexOf(a)+1} of ${A.length}</span></div>
+  <p class="pt api">${esc(a.v)}</p><p class="to">${esc(a.label)}, ${t?'to '+esc(t.api)+(t.isNew?' (new field)':''):'not migrated'}</p>
+  <div class="cmp">${sideV(a)}${sideT(t)}</div>
+  <ul class="qa">${qa(a).map(([l,x])=>`<li>${ICON[l]}<span>${esc(x)}</span></li>`).join('')}</ul>
+  <div class="prop"><p><b>Claude's proposal:</b> ${a.status==='create'?'create ':a.status==='match'?'match to ':'link to '}<span class="mono">${esc(a.target)}</span></p>${a.conf?`<div class="conf">Confidence<span class="meter"><i style="width:${a.conf}%"></i></span>${a.conf}%</div>`:''}<p>${esc(a.why)}</p></div>
   <form id="frm" novalidate><fieldset><legend>Your decision</legend>
    <label class="opt"><input type="radio" name="act" value="link" ${act==='link'?'checked':''}>Link to an existing Salesforce field</label>
    <div class="sub" data-for="link"><select id="tgt" aria-label="Salesforce field"><option value="">Choose a field</option>${opts}</select></div>
@@ -208,12 +314,12 @@ function panel(){
   </fieldset>
   <label class="f">Transformation rule<textarea id="rule">${esc(d.rule??a.rule)}</textarea></label>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px"><label class="f">Note<input type="text" id="note" value="${esc(d.note||'')}"></label><label class="f">Decided by<input type="text" id="by" value="${esc(d.by||nm)}" autocomplete="name"></label></div>
-  <div class="btns"><button class="pri" type="submit">${dec(a)?'Update decision':a.status==='match'?'Confirm match':'Save decision'}</button>${dec(a)?'<button type="button" id="clr">Back to proposal</button>':''}</div>
+  <div class="btns"><button class="pri" type="submit">${dec(a)?'Update decision':a.status==='match'?'Confirm match':more?'Save and go to next':'Save decision'}</button>${dec(a)?'<button type="button" id="clr">Back to proposal</button>':''}</div>
   <div class="msg" id="pmsg">${d.at?`Saved ${esc(new Date(d.at).toLocaleString())}${d.by?' by '+esc(d.by):''}`:''}</div></form>`;
   const sync=()=>{const v=$('frm').act.value;document.querySelectorAll('.sub').forEach(x=>x.classList.toggle('off',x.dataset.for!==v))};sync();
   $('frm').addEventListener('change',sync);
   $('frm').addEventListener('submit',ev=>{ev.preventDefault();decide(a)});
-  $('clr')?.addEventListener('click',()=>{delete state.decisions[a.v];persist('Back to Claude\'s proposal.')});
+  $('clr')?.addEventListener('click',()=>{delete state.decisions[a.v];persist(`${a.v} is back to Claude's proposal.`,a.v)});
 }
 
 function decide(a){
@@ -222,26 +328,28 @@ function decide(a){
   if(act==='link'){d.target=$('tgt').value;if(!d.target){m.textContent='Choose the Salesforce field to link to.';return}}
   if(act==='create'){d.target=$('napi').value.trim();d.newType=$('ntype').value;d.newLen=$('nlen').value.trim();
     if(!/^[A-Za-z][A-Za-z0-9_]*__c$/.test(d.target)){m.textContent='A custom field API name starts with a letter and ends with __c.';return}
-    if(CASE.sf.some(x=>x.api===d.target)){m.textContent=`${d.target} already exists in Salesforce. Link to it instead.`;return}}
+    if(SF(d.target)){m.textContent=`${d.target} already exists in Salesforce. Link to it instead.`;return}}
   if(act==='exclude')d.target='';
   try{localStorage.setItem('vsct-name',d.by)}catch(x){}
   const twin=A.find(o=>o.v!==a.v&&d.target&&eff(o).target===d.target);
   state.decisions[a.v]=d;
-  persist(twin?`Saved. Note: ${twin.v} also goes to ${d.target}.`:'Saved.');
+  const nx=a.status==='match'?a.v:(nextOpen()||a).v;
+  persist(`Saved ${a.v}.${twin?` Note: ${twin.v} also goes to ${d.target}.`:''}${nx!==a.v?` Next open: ${nx}.`:''}`,nx);
 }
 
-async function persist(msg){
+async function persist(msg,nx){
   state.savedAt=Date.now();
   const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({...state,local:true}))}catch(e){}};
+  sel=nx;ss('vsct-sel',nx);ss('vsct-flash',msg);
   if(!art)keep();
-  render();
-  const m=$('pmsg');if(m){m.className='msg';m.textContent=msg}
+  render();flash();
   if(!art)return;
   try{await art.publish(docWith())}
-  catch(e){const c=String(e?.code||e?.message||e);
+  catch(e){const c=String(e?.code||e?.message||e),m=$('pmsg');
     if(/conflict/.test(c)){if(m)m.textContent='Someone saved at the same moment. The page reloads to their version.'}
     else{art=null;mode='view';keep();saveLine();if(m)m.textContent=msg+' Kept in this browser only: you have view access.'}}
 }
+function flash(){const f=ss('vsct-flash'),m=$('pmsg');if(f&&m){m.className='msg';m.textContent=f;ss('vsct-flash',null)}}
 
 function docWith(){
   const j=JSON.stringify(state).replace(/</g,'\\u003c');
@@ -251,11 +359,11 @@ function docWith(){
 
 const FILTERS=[['all','All'],['match','Match'],['link','To link'],['create','To create'],['open','Still open']];
 function table(){
-  $('chips').innerHTML=FILTERS.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
-  const list=A.filter(a=>filter==='all'||(filter==='open'?kind(a)==='open':a.status===filter));
-  $('rows').innerHTML=list.length?list.map(a=>{const d=dec(a),e=eff(a);
-    const dt=!d?(a.status==='match'?'Match (auto)':'<span class="open">Open</span>'):d.action==='exclude'?'Excluded':(d.action==='create'?'Create ':'Link to ')+esc(d.target);
-    return `<tr data-v="${esc(a.v)}" class="${a.v===sel?'sel':''}"><td data-l="VEEVA field"><div class="api">${esc(a.v)}</div><div class="lab">${esc(a.label)}, ${esc(a.vtype)}</div></td><td class="n" data-l="Fill">${a.fill}/${CASE.rows}</td><td data-l="Proposal"><span class="badge b-${a.status}">${a.status==='match'?'Match':a.status==='link'?'Link':'Create'}</span> ${esc(a.target)}</td><td data-l="Decision">${dt}</td><td data-l="Data issues">${a.issues.length?esc(a.issues.join('; ')):'None'}</td></tr>`}).join(''):'<tr><td colspan="5">Nothing here: every action attribute is decided.</td></tr>';
+  $('chips').innerHTML=FILTERS.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${l} <span class="lab">${k==='all'?A.length:k==='open'?A.filter(a=>kind(a)==='open').length:A.filter(a=>a.status===k).length}</span></button>`).join('');
+  const list=A.filter(fits);
+  $('rows').innerHTML=list.length?list.map(a=>{const d=dec(a);
+    const dt=!d?(a.status==='match'?'Match (auto)':'<span class="open">Open</span>'):d.action==='exclude'?'Excluded':(d.action==='create'?'Create ':'Link to ')+`<span class="api" data-tip-t="${esc(d.target)}">${esc(d.target)}</span>`;
+    return `<tr data-v="${esc(a.v)}" class="${a.v===sel?'sel':''}"><td data-l="VEEVA field"><span class="api" data-tip-v="${esc(a.v)}">${esc(a.v)}</span><div class="lab">${esc(a.label)}, ${esc(a.vtype)}</div></td><td class="n" data-l="Fill">${a.fill}/${N}</td><td data-l="Proposal"><span class="badge b-${a.status}">${a.status==='match'?'Match':a.status==='link'?'Link':'Create'}</span> <span class="api" data-tip-t="${esc(a.target)}">${esc(a.target)}</span></td><td data-l="Decision">${dt}</td><td data-l="Data issues">${a.issues.length?esc(a.issues.join('; ')):'None'}</td></tr>`}).join(''):'<tr><td colspan="5">No attribute fits this filter and search.</td></tr>';
 }
 
 const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -270,15 +378,62 @@ function files(){
 function exports(){const f=files();$('logp').textContent=f.log;$('specp').textContent=f.spec.split('\n').length>2?f.spec:f.spec+'(no new fields approved yet)'}
 
 function saveLine(){
-  $('save').innerHTML=mode==='page'?'Decisions save to this page: everyone who opens it sees them.':mode==='view'?'<b>Saved in this browser only.</b> You have view access, so others do not see your decisions.':'Decisions are kept in this browser.';
+  const p=$('save');p.className='pill'+(mode==='page'?'':' loc');
+  p.innerHTML=mode==='page'?'<i></i><b>Shared page</b>: everyone sees your decisions':mode==='view'?'<i></i><b>This browser only</b>: you have view access':'<i></i>Decisions kept in this browser';
 }
-function render(){figs();draw(true);panel();table();exports()}
+function theme(){const t=document.documentElement.dataset.ui||'dark';document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ui===t))}
+function render(){kpis();draw(true);panel();table();exports()}
 
-function pick(v){sel=v;draw(true);panel();table();if(innerWidth<=900)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
-$('svg').addEventListener('click',e=>{const g=e.target.closest('.nd');if(g)pick(g.dataset.v)});
-$('svg').addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.v)}});
-$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(r)pick(r.dataset.v)});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;table()}});
+// hover cards with definitions
+const tip=$('tip'),canHover=matchMedia('(hover:hover)').matches;let tipEl=null;
+function tipV(a){const e=eff(a),k=kind(a);
+  return`<div class="th"><span class="sysv">VEEVA CRM</span><span class="tl">${esc(a.label)}</span></div><div class="api">${esc(a.v)}</div><p>${esc(a.def)}</p>
+  <dl><dt>Type</dt><dd>${esc(a.vtype)}</dd>${a.values?`<dt>Values</dt><dd>${esc(a.values)}</dd>`:''}<dt>Filled</dt><dd>${a.fill} of ${N} rows, ${a.distinct} distinct, longest ${a.maxlen} characters</dd><dt>Examples</dt><dd>${esc(a.samples.slice(0,3).join(', '))}</dd></dl>
+  ${a.issues.length?`<ul class="iss">${a.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:''}
+  <div class="tf"><b>${k==='open'?'Proposed':k==='match'?'Matched':k==='excl'?'Excluded':'Decided'}:</b> ${e.target?`${e.act==='create'?'create':'to'} <span class="mono">${esc(e.target)}</span>`:'not migrated'}${!dec(a)&&a.conf?`, confidence ${a.conf}%`:''}</div>`}
+function tipT(api){const f=SF(api),src=A.filter(a=>eff(a).target===api),t=f?{...f,isNew:false}:src[0]?tgt(src[0]):null;if(!t)return'';
+  return`<div class="th"><span class="syst">${t.isNew?'Salesforce, new field':'Salesforce'}</span><span class="tl">${esc(t.label||'')}</span></div><div class="api">${esc(api)}</div><p>${esc(t.def)}</p>
+  <dl><dt>Type</dt><dd>${esc(t.type)}${t.len&&!t.isNew?' ('+esc(t.len)+')':''}</dd>${t.values?`<dt>Values</dt><dd>${esc(t.values)}</dd>`:''}<dt>Required</dt><dd>${esc(t.req)}</dd></dl>
+  <div class="tf">${src.length?src.map(s=>`<b>From</b> <span class="mono">${esc(s.v)}</span><br>${esc(dec(s)?.rule??s.rule)}`).join('<br>'):'Not used by any VEEVA field.'}</div>`}
+function showTip(el){
+  const v=el.dataset.tipV,t=el.dataset.tipT,html=v?tipV(A.find(a=>a.v===v)):tipT(t);if(!html)return;
+  tipEl=el;tip.innerHTML=html;tip.classList.add('on');
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,G=12,vw=innerWidth,vh=innerHeight;
+  let x=t?r.left-G-w:r.right+G,y=r.top+r.height/2-h/2;
+  if(x<G||x+w>vw-G){x=t?r.right+G:r.left-G-w}
+  if(x<G||x+w>vw-G){x=Math.min(Math.max(r.left,G),vw-w-G);y=r.bottom+8;if(y+h>vh-G)y=r.top-8-h}
+  tip.style.left=x+'px';tip.style.top=Math.min(Math.max(y,G),Math.max(G,vh-h-G))+'px';
+  hilite(el);
+}
+function hideTip(){tip.classList.remove('on');tipEl=null;hilite(null)}
+function hilite(el){
+  const s=$('svg');s.classList.remove('hov');s.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
+  if(!el||!el.closest('#svg'))return;
+  const v=el.dataset.tipV,t=el.dataset.tipT,vs=new Set(),ts=new Set();
+  if(v){vs.add(v);const e=eff(A.find(a=>a.v===v));if(e.target)ts.add(e.target)}else{ts.add(t);A.forEach(a=>{if(eff(a).target===t)vs.add(a.v)})}
+  s.querySelectorAll('[data-v],[data-t]').forEach(x=>{if(x.tagName==='path'?vs.has(x.dataset.v):(x.dataset.v?vs.has(x.dataset.v):ts.has(x.dataset.t)))x.classList.add('hl')});
+  s.classList.add('hov');
+}
+if(canHover){
+  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip-v],[data-tip-t]');if(el&&el!==tipEl)showTip(el);else if(!el&&tipEl)hideTip()});
+  document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip-v],[data-tip-t]');if(el)showTip(el);else if(tipEl)hideTip()});
+  addEventListener('scroll',()=>{if(tipEl)hideTip()},{passive:true});
+}
+
+function pick(v,scroll){sel=v;ss('vsct-sel',v);draw(true);panel();table();if(scroll&&innerWidth<=980)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+$('svg').addEventListener('click',e=>{const g=e.target.closest('.nd'),n=e.target.closest('.nt');
+  if(g)pick(g.dataset.v,true);else if(n){const a=A.find(x=>eff(x).target===n.dataset.t);if(a)pick(a.v,true)}});
+$('svg').addEventListener('keydown',e=>{const g=e.target.closest('.nd,.nt');if(!g)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const L=[...$('svg').querySelectorAll(g.classList.contains('nd')?'.nd':'.nt')],i=L.indexOf(g)+(e.key==='ArrowDown'?1:-1);L[Math.max(0,Math.min(L.length-1,i))].focus()}});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='n'||e.key==='N'){const nx=nextOpen();if(nx)pick(nx.v,true)}
+  if(e.key==='Escape'&&tipEl)hideTip()});
+$('rows').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(r){pick(r.dataset.v);$('panel').scrollIntoView({block:'nearest'})}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;draw(true);table()}});
+$('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();draw(true);table()});
+$('all').addEventListener('change',e=>{showAll=e.target.checked;draw(true)});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-ui]');if(!b)return;document.documentElement.dataset.ui=b.dataset.ui;try{localStorage.setItem('vsct-theme',b.dataset.ui)}catch(x){}theme()});
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-cp]'),d=e.target.closest('[data-dl]');
   if(c){const k=c.dataset.cp,t=k==='next'?$('nextp').textContent:files()[k];
@@ -286,11 +441,11 @@ document.addEventListener('click',async e=>{
   if(d&&dls){const k=d.dataset.dl;try{await dls.save({filename:k==='log'?'decision_log.csv':'field_spec.csv',data:files()[k]});$('m-'+k).textContent='Saved.'}catch(x){$('m-'+k).textContent='Download was declined.'}}
 });
 
-render();saveLine();
-const use=window.claude?.use;
-if(use){
-  use('artifact').then(a=>{art=a;mode=a?'page':'local';saveLine()}).catch(()=>{mode='local';saveLine()});
-  use('downloads').then(x=>{dls=x;if(x)document.querySelectorAll('.dl').forEach(b=>b.hidden=false)}).catch(()=>{});
+theme();render();flash();saveLine();
+const C=window.claude;
+if(C?.use){
+  C.use('artifact').then(a=>{art=a;mode=a?'page':'local';saveLine()}).catch(()=>{mode='local';saveLine()});
+  C.use('downloads').then(x=>{dls=x;if(x)document.querySelectorAll('.dl').forEach(b=>b.hidden=false)}).catch(()=>{});
 }else{mode='local';saveLine()}
 }
 </script>
